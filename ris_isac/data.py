@@ -10,11 +10,11 @@ from .links import add_noise, cplx_to_feat
 
 @dataclass
 class Dataset:
-    noisy: np.ndarray    # (n, n_sig_feat)  noisy received signal features   (Stage-1 input)
-    clean: np.ndarray    # (n, n_sig_feat)  noise-free received signal       (Stage-1 target)
-    ch: np.ndarray       # (n, n_ch_feat)   ground-truth channel features    (Stage-2 target)
-    snr: np.ndarray      # (n,)             SNR in dB of each sample
-    group: np.ndarray    # (n,)             id of the channel realisation (for leak-free splits)
+    noisy: np.ndarray  
+    clean: np.ndarray
+    ch: np.ndarray       
+    snr: np.ndarray     
+    group: np.ndarray   
 
     def __len__(self):
         return self.noisy.shape[0]
