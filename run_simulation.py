@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+
 """Core script: runs the selected experiments of the paper and writes logs, JSON
 results and figures into an output folder.
 
@@ -58,7 +58,7 @@ def main():
     for sub in ("logs", "results", "figures"):
         os.makedirs(os.path.join(out, sub), exist_ok=True)
 
-    # ---- logging: console + file
+
     log = logging.getLogger("ris_isac")
     log.setLevel(logging.INFO)
     fmt = logging.Formatter("%(asctime)s | %(message)s", "%H:%M:%S")
