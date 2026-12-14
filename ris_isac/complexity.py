@@ -7,7 +7,7 @@ from __future__ import annotations
 from .config import SimConfig
 
 
-# ------------------------------------------------------------- building blocks
+
 def elm_complexity(n_in, n_h, n_out):
     """Eqs. (32), (33)."""
     return n_h * (n_in + n_out), n_h * (n_in + n_out + 1) + n_out
@@ -33,7 +33,7 @@ def cest_complexity(n_in, Fz, Fs, Fn, n_ff, n_out):
     return mult, add
 
 
-# ------------------------------------------------------ complete architectures
+
 def proposed_sensing(cfg: SimConfig):
     """Eqs. (39)-(40): S-ELM + S-EST."""
     n = 2 * cfg.M * cfg.P
