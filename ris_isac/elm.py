@@ -13,13 +13,12 @@ import numpy as np
 class ELM:
     def __init__(self, n_in: int, n_hidden: int, n_out: int, rng,
                  weight_scale: float = 1.0, ridge: float = 0.0):
-        # ASSUMPTION: W ~ N(0,1) * weight_scale / sqrt(n_in) keeps sigmoid units out of
-        # saturation for wide inputs (the paper only says "randomly initialised").
+     
         self.W = rng.standard_normal((n_hidden, n_in)) * weight_scale / np.sqrt(n_in)
         self.b = rng.uniform(-1.0, 1.0, n_hidden)
         self.n_out = n_out
         self.ridge = ridge
-        self.Lam = None  # output weights, (n_hidden, n_out)
+        self.Lam = None  
 
     def hidden(self, Z: np.ndarray) -> np.ndarray:
         """Hidden-layer output matrix U = sigmoid(Z W^T + b), eq. (10)."""
@@ -27,10 +26,10 @@ class ELM:
 
     def fit(self, Z: np.ndarray, Y: np.ndarray) -> "ELM":
         U = self.hidden(Z)
-        if self.ridge > 0:   # optional Tikhonov regularisation (off by default)
+        if self.ridge > 0:  
             A = U.T @ U + self.ridge * np.eye(U.shape[1])
             self.Lam = np.linalg.solve(A, U.T @ Y)
-        else:                # minimum-norm least squares == Moore-Penrose solution, eq. (13)
+        else:              
             self.Lam, *_ = np.linalg.lstsq(U, Y, rcond=1e-10)
         return self
 
