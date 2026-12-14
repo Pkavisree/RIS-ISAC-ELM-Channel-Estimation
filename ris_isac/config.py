@@ -18,66 +18,62 @@ from typing import Optional, Tuple
 
 @dataclass(frozen=True)
 class SimConfig:
-    # ------------------------------------------------------------------ system
-    M: int = 4            # BS transmit antennas  (pilot slots per sub-frame P = M)
-    N: int = 30           # RIS elements          (sub-frames C = N)
-    K: int = 3            # number of UEs (statistically identical, see README)
 
-    # ----------------------------------------------------------- channel model
-    d_over_lambda: float = 0.5                 # ASSUMPTION: half-wavelength spacing
-    theta_sense: float = -2 * math.pi / 3      # target azimuth angle for A, eq. (43)
-    angle_dep: float = math.pi / 3             # LoS departure angle, eq. (45)
-    angle_arr: float = math.pi / 3             # LoS arrival angle,   eq. (45)
-    rician_K_H: float = 10.0                   # Rician factor for H (BS-RIS)
-    rician_K_b: float = 0.0                    # Rician factor for b_k (Rayleigh)
-    pl_ref_db: float = -30.0                   # reference path loss at 1 m (treated as dB)
-    pl_exp: Tuple[float, float, float] = (3.0, 2.3, 2.0)       # BS-tgt-BS, BS-RIS, RIS-UE
-    dist_m: Tuple[float, float, float] = (140.0, 50.0, 2.0)    # d1, d2, d3
+    M: int = 4           
+    N: int = 30         
+    K: int = 3            
+
+    #  channel model
+    d_over_lambda: float = 0.5                 
+    theta_sense: float = -2 * math.pi / 3     
+    angle_dep: float = math.pi / 3           
+    angle_arr: float = math.pi / 3            
+    rician_K_H: float = 10.0                
+    rician_K_b: float = 0.0                  
+    pl_ref_db: float = -30.0                 
+    pl_exp: Tuple[float, float, float] = (3.0, 2.3, 2.0)      
+    dist_m: Tuple[float, float, float] = (140.0, 50.0, 2.0)  
     ref_dist_m: float = 1.0
     tx_power_dbm: float = 20.0                 # BS transmit power
 
-    # -------------------------------------------------------------------- data
-    Q: int = 1000                              # channel realisations per SNR level
-    X: int = 10                                # noisy copies per realisation (augmentation)
+
+    Q: int = 1000                              # channel realisations per SNR 
+    X: int = 10                                # noisy copies per realisation 
     train_snr_db: Tuple[float, ...] = (10.0, 15.0, 20.0)       # SNR = 10:5:20 dB
     test_snr_db: Tuple[float, ...] = (-10.0, -7.5, -5.0, -2.5, 0.0, 2.5, 5.0,
-                                      7.5, 10.0, 12.5, 15.0, 17.5, 20.0)  # -10:2.5:20
-    val_fraction: float = 0.1                  # 10 % of realisations held out for early stopping
-    test_samples: int = 500                    # ASSUMPTION: test realisations per SNR (per UE)
+                                      7.5, 10.0, 12.5, 15.0, 17.5, 20.0)  
+    val_fraction: float = 0.1                 
+    test_samples: int = 500                   
 
-    # --------------------------------------------------- Stage 1: ELM (Table I)
-    elm_hidden_S: int = 200                    # S-ELM hidden neurons
+
+    elm_hidden_S: int = 200                   # S-ELM hidden neurons
     elm_hidden_C: int = 900                    # C-ELM hidden neurons
-    elm_weight_scale: float = 1.0              # ASSUMPTION: W ~ N(0,1)*scale/sqrt(n_in)
-    elm_ridge: float = 0.0                     # 0 -> pure Moore-Penrose pseudo-inverse, eq. (13)
+    elm_weight_scale: float = 1.0             
+    elm_ridge: float = 0.0                     
 
-    # ------------------------------------------------- Stage 2: NNs (Table II)
-    est_hidden_S: int = 100                    # S-EST hidden neurons (tanh)
-    cnn_filters: int = 132                     # C-EST conv filters
-    cnn_kernel: int = 4                        # C-EST filter size F_z
-    cnn_stride: int = 1                        # ASSUMPTION: F_s not stated in the paper
-    cnn_ff: int = 900                          # C-EST feed-forward layer (linear)
-    lr: float = 2e-4                           # Adam learning rate
+    est_hidden_S: int = 100                   
+    cnn_filters: int = 132                    
+    cnn_kernel: int = 4                       
+    cnn_stride: int = 1                       
+    cnn_ff: int = 900                        
+    lr: float = 2e-4                        
     batch_size: int = 200
-    patience: int = 5                          # early stopping patience (epochs)
-    max_epochs: int = 200                      # T
+    patience: int = 5                        
+    max_epochs: int = 200                     
 
-    # ------------------------------------------------------------ sweep grids
-    sweep_snr_db: Tuple[float, ...] = (-5.0, 10.0)             # Figs. 5-8
-    hidden_grid: Tuple[int, ...] = (25, 50, 100, 200, 300, 400, 600, 900, 1200)  # Fig. 5
-    M_grid: Tuple[int, ...] = (4, 8, 12, 16)                   # Figs. 6, 7, 9a, 10
-    N_grid: Tuple[int, ...] = (30, 60, 90)                     # Figs. 8, 9b, 10
 
-    # Optional reference architectures (plain fully-connected nets, list of layer
-    # widths WITHOUT the sizes of input/output, which are filled in automatically)
-    # used to compute the complexity-reduction metric of eq. (47). The benchmark of
-    # [36] is not specified in the paper, so by default no reference is used.
+    sweep_snr_db: Tuple[float, ...] = (-5.0, 10.0)            
+    hidden_grid: Tuple[int, ...] = (25, 50, 100, 200, 300, 400, 600, 900, 1200) 
+    M_grid: Tuple[int, ...] = (4, 8, 12, 16)                 
+    N_grid: Tuple[int, ...] = (30, 60, 90)                    
+
+
     ref_fc_hidden_sensing: Optional[Tuple[int, ...]] = None
     ref_fc_hidden_comm: Optional[Tuple[int, ...]] = None
 
     seed: int = 0
 
-    # ------------------------------------------------------- derived quantities
+
     @property
     def P(self) -> int:
         """Pilot time slots per sub-frame (paper: P = M)."""
@@ -99,7 +95,7 @@ class SimConfig:
         return dataclasses.asdict(self)
 
 
-# "quick" shrinks everything that is expensive; structure of the pipeline is unchanged.
+
 PRESETS = {
     "paper": {},
     "quick": dict(
